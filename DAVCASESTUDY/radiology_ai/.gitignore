@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.pot
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Model files (optional - exclude large files)
+# Uncomment if you want to exclude trained models
+# models/*.pth
+
+# Training data (optional)
+pneumonia_data/
+
+# Uploads (temporary)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# System files
+.DS_Store
+desktop.ini
+*.lnk
+
+# Temporary files
+*.tmp
+.env
+.env.local

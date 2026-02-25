@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Radiology Assistant - Clinical Reliability Layer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        
+        .upload-label {
+            display: block;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 15px 20px;
+            background: #f5f5f5;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .file-input-label:hover {
+            background: #f0f0ff;
+            border-color: #764ba2;
+        }
+        
+        .file-name {
+            color: #666;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-section {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-title {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .decision {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .metric {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        
+        .metric-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .metric-value {
+            color: #667eea;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .ood-indicator {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        
+        .ood-true {
+            background: #ffe0e0;
+            color: #d32f2f;
+        }
+        
+        .ood-false {
+            background: #e0ffe0;
+            color: #388e3c;
+        }
+        
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border-left: 4px solid #c62828;
+        }
+        
+        .info-box {
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-top: 15px;
+            border-left: 4px solid #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 AI Radiology Assistant</h1>
+        <p class="subtitle">Clinical Reliability Layer Prototype</p>
+        
+        <form method="POST" enctype="multipart/form-data">
+            <div class="upload-section">
+                <label for="file" class="upload-label">Upload Medical Scan</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="file" name="file" accept="image/*" required>
+                    <label for="file" class="file-input-label">
+                        📁 Click to select or drag image here
+                    </label>
+                    <div class="file-name" id="fileName"></div>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">Analyze Scan</button>
+        </form>
+        
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        
+        {% if result %}
+            <div class="result-section">
+                <div class="result-title">📊 Analysis Results</div>
+                <div class="decision">{{ result.decision }}</div>
+                
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">Pneumonia Prediction</div>
+                        <div class="metric-value">{{ result.prob_pct }}%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Model Uncertainty</div>
+                        <div class="metric-value">{{ result.uncertainty }}</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Feature Variance</div>
+                        <div class="metric-value">{{ result.distance }}</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 15px; padding: 12px; background: white; border-radius: 6px; font-size: 12px; color: #555;">
+                    <div style="margin-bottom: 8px;"><strong>Model Confidence:</strong> 
+                        {% if result.prob_pct >= 75 %}
+                            <span style="color: #d32f2f;">🔴 High confidence</span>
+                        {% elif result.prob_pct >= 60 %}
+                            <span style="color: #f57c00;">🟠 Moderate confidence</span>
+                        {% elif result.prob_pct >= 45 %}
+                            <span style="color: #fbc02d;">🟡 Low confidence</span>
+                        {% else %}
+                            <span style="color: #388e3c;">🟢 Very low/negative</span>
+                        {% endif %}
+                    </div>
+                    <div style="margin-bottom: 8px;"><strong>Feature Activation:</strong> {{ "%.1f"|format(result.activation_ratio * 100) }}%</div>
+                    <div><strong>Feature Mean:</strong> {{ result.feature_mean }}</div>
+                </div>
+                
+                <div class="ood-indicator {% if result.ood %}ood-true{% else %}ood-false{% endif %}">
+                    Image Pattern: {% if result.ood %}🔴 Unfamiliar (possible artifact){% else %}🟢 Normal chest X-ray pattern{% endif %}
+                </div>
+                
+                <div class="info-box">
+                    <strong>ℹ️ What you're seeing:</strong> This prototype demonstrates the Clinical Reliability Layer that decides whether to trust AI predictions. Instead of diagnosis, it provides workflow triage decisions.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        const fileInput = document.getElementById('file');
+        const fileLabel = document.querySelector('.file-input-label');
+        const fileName = document.getElementById('fileName');
+        
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                fileName.textContent = '✓ ' + this.files[0].name;
+            }
+        });
+        
+        // Drag and drop
+        fileLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileLabel.style.background = '#f0f0ff';
+        });
+        
+        fileLabel.addEventListener('dragleave', () => {
+            fileLabel.style.background = '#f5f5f5';
+        });
+        
+        fileLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileInput.files = e.dataTransfer.files;
+            if (fileInput.files.length > 0) {
+                fileName.textContent = '✓ ' + fileInput.files[0].name;
+            }
+            fileLabel.style.background = '#f5f5f5';
+        });
+    </script>
+</body>
+</html>
